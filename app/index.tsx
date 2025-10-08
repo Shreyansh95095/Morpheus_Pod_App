@@ -1,6 +1,8 @@
+import axios from "axios";
 import { useRouter } from "expo-router";
 import React from "react";
-import { Animated, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Animated, Text, TouchableOpacity, View } from "react-native";
+
 export default function Index() {
   const scaleAnim = new Animated.Value(1);
   const router = useRouter();
@@ -21,18 +23,37 @@ export default function Index() {
     }).start();
   };
 
-
-  const redirect = () => {
-    router.replace("/graph/page");
-  }
+  // --- Fetch sleep data from backend and send to next page ---
   const handleConnection = async () => {
+    console.log("sending request...");
+
     try {
-      const res = await fetch("http://10.28.68.147", { method: "GET" });
-      const data = await res.text();
-      console.log(data);
+      const response = await axios.get("http://10.28.68.147/api/sleep-data", {
+        responseType: "text", // ensures Axios treats it as text
+      });
+
+      // Parse the text into JSON
+      const data = JSON.parse(response.data);
+      // console.log("Parsed data:", data.timeline);
+
+      if (data.timeline) {
+        router.push({
+          pathname: "/graph/page",
+          params: { sleepData: JSON.stringify(data.timeline) },
+        });
+      } else {
+        throw new Error("Timeline data is missing");
+      }
     } catch (error) {
       console.log("Connection error:", error);
+      Alert.alert("Connection Failed", "Could not fetch sleep data.");
     }
+  };
+
+
+
+  const redirect = () => {
+    handleConnection();
   };
 
   return (
