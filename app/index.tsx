@@ -2,6 +2,7 @@ import axios from "axios";
 import { useRouter } from "expo-router";
 import React from "react";
 import { Alert, Animated, Text, TouchableOpacity, View } from "react-native";
+import env from 'dotenv';
 
 export default function Index() {
   const scaleAnim = new Animated.Value(1);
